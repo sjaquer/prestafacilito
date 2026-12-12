@@ -28,7 +28,7 @@ y las decisiones tomadas. Lo pendiente está en `PENDIENTES.md`, y la puesta en 
 | --- | --- |
 | `npm run dev` | `tsx server.ts`: Vite + Express en http://localhost:3000 |
 | `npm run lint` | `tsc --noEmit` |
-| `npm test` | `tsx --test src/lib/__tests__/*.test.ts` (63 pruebas) |
+| `npm test` | `tsx --test src/lib/__tests__/*.test.ts` (66 pruebas) |
 | `npm run test:audit` | Auditoría de consistencia de la BD (solo lectura) |
 | `npm run build` | Vite + bundle del servidor (`dist/server.cjs`, fuera de Vercel) |
 
@@ -63,8 +63,8 @@ Express (server-app.ts → routes/ → services/)      ← en Vercel: una sola f
 | Carpeta | Contenido |
 | --- | --- |
 | `routes/` | `prestamos` (incluye pagos/amortizaciones y ajustes), `alquileres`, `clientes` (documentos, score), `dashboard` (`/home` = datos de Inicio), `bi` (Reportes), `archivos` (servir fotos y migración), `drive`, `calendar`, `backup`, `auth` |
-| `services/` | `almacen` (guardar/leer archivos con Storage + Drive), `storage`, `google-drive`, `carpetas-drive`, `respaldo` + `excel-respaldo` (respaldo semanal), `migracion` (fotos de Drive a Storage), `score`, `google-calendar` + `calendario-eventos`, `consultas` (paginación sin límite de 1000 filas) |
-| `src/lib/` | **Lógica pura y testeada**: `loanLogic` (motor de préstamos), `alquilerLogic`, `proximoCobro`, `cobranza` (grupos de Inicio), `resumenPrestamo`, `scoreLogic`, `planPagos`, `cuentas`, `fechas`, `formatters`, `archivos`, `imageCompression` |
+| `services/` | `almacen` (guardar/leer archivos con Storage + Drive), `storage`, `google-drive`, `carpetas-drive`, `respaldo` + `excel-respaldo` (respaldo semanal), `migracion` (fotos de Drive a Storage), `score`, `reporte-ganancia`, `google-calendar` + `calendario-eventos`, `consultas` (paginación sin límite de 1000 filas) |
+| `src/lib/` | **Lógica pura y testeada**: `loanLogic` (motor de préstamos), `alquilerLogic`, `proximoCobro`, `cobranza` (grupos de Inicio), `resumenPrestamo`, `scoreLogic`, `gananciaLogic` (reporte de ganancia imprimible, `/api/bi/ganancia`), `planPagos`, `cuentas`, `fechas`, `formatters`, `archivos`, `imageCompression` |
 | `src/pages/` | Una página por ruta: Inicio, Cartera, Clientes, Alquileres, Cuentas, Reportes (BI), Vouchers, detalles |
 | `src/components/` | Por dominio (`inicio/`, `prestamo/`, `alquiler/`, `cliente/`, …) y `ui/` (BottomSheet, Button, Card, DataTable…) |
 | `supabase/migrations/` | Esquema SQL, **todo ya aplicado** al proyecto (ver §7) |
@@ -215,6 +215,7 @@ Crons (`vercel.json`): `/api/cron/calendario` a las 11:00 UTC (calendario y scor
 | 2026-11-01 | **Natali Reátegui** (alquiler `3b9354e3-…`): los meses no cuadraban | Lo arregló la nueva asignación por mes elegido. Debe S/ 1,450 y no hay pagos de febrero a mayo de 2026; julio tiene 2 pagos. **Pendiente de revisar con la clienta** (no tocar los datos). |
 | 2026-11-01 | Scores | Recalculados para 20 clientes: 12 A, 2 B, 2 C y 4 sin historial (préstamos al 0 %). |
 | 2026-11-01 | Fotos | 118 archivos migrados de Drive a Storage, comprimidos. |
+| 2026-12-12 | **Marcos Espinosa** (préstamo `587fef26-…`, S/ 14,000 del 2026-05-01): pagó S/ 14,500 el 29/05 y el motor seguía mostrando S/ 900 de capital | El usuario confirmó que se le perdonaron. La tasa de ese préstamo pasó de **10 % a 3.57 %** (queda saldado; sobran S/ 0.20). Ya estaba como `pagado`. La ganancia 2026 baja S/ 900.20. |
 
 Hallazgos de cálculo **sin tocar** (esperan decisión del usuario), detallados en `PENDIENTES.md` §3:
 - Criterios distintos entre Inicio y Reportes.

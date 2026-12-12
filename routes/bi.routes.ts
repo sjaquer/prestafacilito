@@ -2,6 +2,7 @@ import express from "express";
 import { requireAuth } from "../middleware/auth.js";
 import { supabase } from "../src/lib/supabase.js";
 import { todas } from "../services/consultas.js";
+import { generarReporteGanancia } from "../services/reporte-ganancia.js";
 import { buildPaymentSchedule, toNumber, round2 } from "../src/lib/loanLogic.js";
 
 const router = express.Router();
@@ -215,6 +216,16 @@ router.get("/resumen", requireAuth, async (_req: express.Request, res: express.R
   } catch (err: any) {
     console.error("Error al generar resumen BI:", err);
     res.status(500).json({ error: "Error al generar resumen BI", detail: err.message });
+  }
+});
+
+// GET /api/bi/ganancia — reporte de ganancia del año como página; el navegador la guarda como PDF
+router.get("/ganancia", requireAuth, async (_req: express.Request, res: express.Response) => {
+  try {
+    res.type("html").send(await generarReporteGanancia());
+  } catch (err: any) {
+    console.error("Error al generar el reporte de ganancia:", err);
+    res.status(500).json({ error: "Error al generar el reporte de ganancia", detail: err.message });
   }
 });
 

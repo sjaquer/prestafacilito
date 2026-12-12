@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CalendarDays, CheckCircle2, Cloud, CloudOff, CloudUpload, Download, FileSpreadsheet, Loader2, Type } from "lucide-react";
+import { CalendarDays, CheckCircle2, Cloud, CloudOff, CloudUpload, Download, FileSpreadsheet, FileText, Loader2, Type } from "lucide-react";
 import { FontSizeControl } from "../components/common/FontSizeControl";
 import { useFeedback } from "../components/ui/Feedback";
 import { useEstadoSistema } from "./useEstadoSistema";
@@ -143,6 +143,14 @@ export const SistemaPanel: React.FC<Props> = ({ driveOk, backup, backupError, de
           {descargando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
           {descargando ? "Generando..." : "Descargar Excel a este equipo"}
         </button>
+        {/* Misma pestaña: así conserva la sesión también con la app instalada en el celular */}
+        <a
+          href="/api/bi/ganancia"
+          className="w-full h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center gap-2"
+        >
+          <FileText className="w-3.5 h-3.5" />
+          Reporte de ganancia (PDF)
+        </a>
       </div>
 
       {/* Tamaño de letra */}
